@@ -1,0 +1,406 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.dash{display:flex;min-height:100vh;background:var(--color-background-tertiary);font-size:13px}
+.sidebar{width:210px;min-width:210px;background:var(--color-background-primary);border-right:0.5px solid var(--color-border-tertiary);padding:16px;display:flex;flex-direction:column;gap:18px}
+.sidebar-logo{display:flex;align-items:center;gap:8px;padding-bottom:14px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.logo-icon{width:28px;height:28px;background:#185FA5;border-radius:6px;display:flex;align-items:center;justify-content:center}
+.logo-icon svg{width:16px;height:16px;fill:white}
+.sidebar-title{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.sidebar-sub{font-size:11px;color:var(--color-text-secondary)}
+.filter-group label{display:block;font-size:11px;font-weight:500;color:var(--color-text-secondary);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.5px}
+.filter-group select,.filter-group input{width:100%;padding:6px 8px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);color:var(--color-text-primary);font-size:12px}
+.nav-section label{display:block;font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px}
+.nav-item{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:var(--border-radius-md);color:var(--color-text-secondary);font-size:12px;cursor:pointer;margin-bottom:2px}
+.nav-item.active{background:var(--color-background-info);color:var(--color-text-info);font-weight:500}
+.nav-dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0}
+.status-bar{margin-top:auto;padding-top:14px;border-top:0.5px solid var(--color-border-tertiary)}
+.status-dot{width:7px;height:7px;border-radius:50%;background:#1D9E75;display:inline-block;margin-right:5px}
+.main{flex:1;overflow-y:auto;padding:18px}
+.top-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.top-header h1{font-size:18px;font-weight:500;color:var(--color-text-primary)}
+.header-meta{font-size:11px;color:var(--color-text-secondary)}
+.timestamp{font-size:11px;color:var(--color-text-secondary);background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:4px 10px}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.kpi-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px 16px}
+.kpi-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:4px}
+.kpi-value{font-size:22px;font-weight:500;color:var(--color-text-primary);line-height:1.1}
+.kpi-sub{font-size:11px;margin-top:4px}
+.kpi-badge{display:inline-flex;align-items:center;gap:3px;font-size:10px;padding:2px 7px;border-radius:10px;font-weight:500}
+.badge-up{background:#EAF3DE;color:#3B6D11}
+.badge-dn{background:#FCEBEB;color:#A32D2D}
+.badge-warn{background:#FAEEDA;color:#854F0B}
+.kpi-icon{float:right;width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.kpi-icon-blue{background:#E6F1FB}
+.kpi-icon-green{background:#EAF3DE}
+.kpi-icon-red{background:#FCEBEB}
+.kpi-icon-amber{background:#FAEEDA}
+.charts-row{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;margin-bottom:14px}
+.charts-row2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px}
+.charts-row3{display:grid;grid-template-columns:1.2fr 0.8fr;gap:14px;margin-bottom:14px}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px 16px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.card-title{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.card-sub{font-size:11px;color:var(--color-text-secondary)}
+.chip{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:500}
+.chip-live{background:#EAF3DE;color:#3B6D11}
+.chip-warn{background:#FAEEDA;color:#854F0B}
+.chip-info{background:#E6F1FB;color:#185FA5}
+.chart-wrap{position:relative;width:100%}
+.sec-panel{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px}
+.pred-row{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-bottom:14px}
+.door-list{display:flex;flex-direction:column;gap:7px}
+.door-item{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-radius:var(--border-radius-md);background:var(--color-background-secondary);font-size:12px}
+.door-status{font-size:10px;padding:2px 8px;border-radius:8px;font-weight:500}
+.status-closed{background:#EAF3DE;color:#3B6D11}
+.status-open{background:#FAEEDA;color:#854F0B}
+.status-alert{background:#FCEBEB;color:#A32D2D}
+.motion-list{display:flex;flex-direction:column;gap:6px;max-height:175px;overflow-y:auto}
+.motion-item{display:flex;align-items:flex-start;gap:8px;padding:6px 8px;border-radius:var(--border-radius-md);background:var(--color-background-secondary)}
+.motion-time{font-size:10px;color:var(--color-text-secondary);min-width:42px}
+.motion-desc{font-size:11px;color:var(--color-text-primary)}
+.alert-list{display:flex;flex-direction:column;gap:7px}
+.alert-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--border-radius-md);border:0.5px solid}
+.alert-ok{background:#EAF3DE;border-color:#97C459}
+.alert-warn{background:#FAEEDA;border-color:#FAC775}
+.alert-danger{background:#FCEBEB;border-color:#F09595}
+.pred-bar-wrap{display:flex;flex-direction:column;gap:10px}
+.pred-bar-row{display:flex;align-items:center;gap:8px;font-size:12px}
+.pred-bar-label{min-width:70px;color:var(--color-text-secondary)}
+.pred-bar-bg{flex:1;height:7px;background:var(--color-background-secondary);border-radius:4px;overflow:hidden}
+.pred-bar-fill{height:100%;border-radius:4px}
+.pred-val{min-width:34px;text-align:right;font-size:11px;color:var(--color-text-primary);font-weight:500}
+.maint-list{display:flex;flex-direction:column;gap:8px}
+.maint-item{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:var(--border-radius-md);background:var(--color-background-secondary)}
+.maint-name{font-size:12px;color:var(--color-text-primary)}
+.maint-due{font-size:11px;color:var(--color-text-secondary)}
+.heat-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.heat-cell{height:22px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:500}
+.heat-label{font-size:10px;color:var(--color-text-secondary);text-align:center;padding:2px 0}
+.legend-row{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--color-text-secondary);margin-top:8px}
+.legend-swatch{width:10px;height:10px;border-radius:2px}
+.divider{height:0.5px;background:var(--color-border-tertiary);margin:4px 0}
+</style>
+
+<div class="dash">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon"><svg viewBox="0 0 20 20"><path d="M10 2L3 7v11h5v-4h4v4h5V7z"/></svg></div>
+      <div><div class="sidebar-title">SmartHome</div><div class="sidebar-sub">Automation Hub</div></div>
+    </div>
+    <div class="filter-group">
+      <label>Date Range</label>
+      <input type="date" value="2025-04-01">
+      <div style="margin:4px 0;font-size:10px;color:var(--color-text-secondary);text-align:center">to</div>
+      <input type="date" value="2025-04-29">
+    </div>
+    <div class="filter-group">
+      <label>Room</label>
+      <select><option>All Rooms</option><option>Living Room</option><option>Bedroom</option><option>Kitchen</option><option>Garage</option></select>
+    </div>
+    <div class="filter-group">
+      <label>Device Type</label>
+      <select><option>All Devices</option><option>Lighting</option><option>HVAC</option><option>Security</option><option>Appliances</option></select>
+    </div>
+    <div class="divider"></div>
+    <div class="nav-section">
+      <label>Navigation</label>
+      <div class="nav-item active"><div class="nav-dot"></div>Overview</div>
+      <div class="nav-item"><div class="nav-dot"></div>Energy</div>
+      <div class="nav-item"><div class="nav-dot"></div>Security</div>
+      <div class="nav-item"><div class="nav-dot"></div>Devices</div>
+      <div class="nav-item"><div class="nav-dot"></div>Reports</div>
+    </div>
+    <div class="status-bar">
+      <div style="font-size:11px;color:var(--color-text-secondary)"><span class="status-dot"></span>All systems online</div>
+      <div style="font-size:10px;color:var(--color-text-secondary);margin-top:3px">Last sync: 2 min ago</div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="top-header">
+      <div>
+        <h1>Smart Home Automation Dashboard</h1>
+        <div class="header-meta">April 2025 &nbsp;·&nbsp; Residence: 42 Maple Grove &nbsp;·&nbsp; 24 active sensors</div>
+      </div>
+      <div class="timestamp">Wed, Apr 29 · 14:37 IST</div>
+    </div>
+
+    <!-- KPI Row -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div class="kpi-label">Total Energy</div>
+          <div class="kpi-icon kpi-icon-blue">⚡</div>
+        </div>
+        <div class="kpi-value">384.2 kWh</div>
+        <div class="kpi-sub"><span class="kpi-badge badge-up">▲ 6.4%</span> <span style="color:var(--color-text-secondary)">vs last month</span></div>
+      </div>
+      <div class="kpi-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div class="kpi-label">Active Devices</div>
+          <div class="kpi-icon kpi-icon-green">📡</div>
+        </div>
+        <div class="kpi-value">47 / 52</div>
+        <div class="kpi-sub"><span class="kpi-badge badge-up">90.4%</span> <span style="color:var(--color-text-secondary)">connectivity</span></div>
+      </div>
+      <div class="kpi-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div class="kpi-label">Security Alerts</div>
+          <div class="kpi-icon kpi-icon-red">🔔</div>
+        </div>
+        <div class="kpi-value">3</div>
+        <div class="kpi-sub"><span class="kpi-badge badge-dn">▲ 2 new</span> <span style="color:var(--color-text-secondary)">today</span></div>
+      </div>
+      <div class="kpi-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div class="kpi-label">Motion Events</div>
+          <div class="kpi-icon kpi-icon-amber">👁</div>
+        </div>
+        <div class="kpi-value">128</div>
+        <div class="kpi-sub"><span class="kpi-badge badge-warn">▼ 12%</span> <span style="color:var(--color-text-secondary)">vs yesterday</span></div>
+      </div>
+    </div>
+
+    <!-- Energy Line + Pie -->
+    <div class="charts-row">
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Real-time energy consumption</div><div class="card-sub">Hourly kWh · today</div></div>
+          <span class="chip chip-live">● Live</span>
+        </div>
+        <div class="chart-wrap" style="height:200px"><canvas id="lineChart" role="img" aria-label="Line chart of hourly energy consumption across 24 hours showing peaks during morning and evening.">Hourly energy: peaks around 8am and 6pm.</canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Smart device usage</div><div class="card-sub">By category · this month</div></div>
+          <span class="chip chip-info">Apr 2025</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+          <span style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--color-text-secondary)"><span style="width:9px;height:9px;border-radius:2px;background:#185FA5;display:inline-block"></span>HVAC 32%</span>
+          <span style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--color-text-secondary)"><span style="width:9px;height:9px;border-radius:2px;background:#1D9E75;display:inline-block"></span>Lighting 24%</span>
+          <span style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--color-text-secondary)"><span style="width:9px;height:9px;border-radius:2px;background:#EF9F27;display:inline-block"></span>Appliances 21%</span>
+          <span style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--color-text-secondary)"><span style="width:9px;height:9px;border-radius:2px;background:#D85A30;display:inline-block"></span>Security 14%</span>
+          <span style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--color-text-secondary)"><span style="width:9px;height:9px;border-radius:2px;background:#888780;display:inline-block"></span>Other 9%</span>
+        </div>
+        <div class="chart-wrap" style="height:165px"><canvas id="pieChart" role="img" aria-label="Pie chart of device usage: HVAC 32%, Lighting 24%, Appliances 21%, Security 14%, Other 9%.">HVAC 32%, Lighting 24%, Appliances 21%, Security 14%, Other 9%.</canvas></div>
+      </div>
+    </div>
+
+    <!-- Bar + Scatter + Heatmap -->
+    <div class="charts-row2">
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Room-wise appliance usage</div><div class="card-sub">kWh per room · today</div></div>
+        </div>
+        <div class="chart-wrap" style="height:170px"><canvas id="barChart" role="img" aria-label="Bar chart of appliance usage by room: Living Room, Bedroom, Kitchen, Bathroom, Garage, Office.">Room usage varies from 18 to 72 kWh.</canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Temperature vs humidity</div><div class="card-sub">Sensor readings · 48h</div></div>
+        </div>
+        <div class="chart-wrap" style="height:170px"><canvas id="scatterChart" role="img" aria-label="Scatter plot of temperature versus humidity readings from multiple room sensors over 48 hours.">Temp range 20-30°C, humidity 35-75%.</canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Occupancy heatmap</div><div class="card-sub">Hour of day × day of week</div></div>
+        </div>
+        <div id="heatmap" style="padding-top:4px"></div>
+        <div class="legend-row" style="margin-top:10px">
+          <span>Low</span>
+          <div class="legend-swatch" style="background:#E6F1FB"></div>
+          <div class="legend-swatch" style="background:#85B7EB"></div>
+          <div class="legend-swatch" style="background:#185FA5"></div>
+          <div class="legend-swatch" style="background:#042C53"></div>
+          <span>High</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Smoke/Gas trend -->
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-header">
+        <div><div class="card-title">Smoke / gas detection alerts trend</div><div class="card-sub">Daily alert count · Apr 2025</div></div>
+        <span class="chip chip-warn">3 active</span>
+      </div>
+      <div class="chart-wrap" style="height:110px"><canvas id="smokeChart" role="img" aria-label="Area line chart showing smoke and gas detection alert counts per day throughout April 2025.">Mostly 0-1 alerts per day with a spike on April 21.</canvas></div>
+    </div>
+
+    <!-- Security Panel -->
+    <div class="sec-panel">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Door / window status</div><span class="chip chip-info">8 sensors</span></div>
+        <div class="door-list">
+          <div class="door-item"><span>Front door</span><span class="door-status status-closed">Closed</span></div>
+          <div class="door-item"><span>Back door</span><span class="door-status status-closed">Closed</span></div>
+          <div class="door-item"><span>Garage door</span><span class="door-status status-open">Open</span></div>
+          <div class="door-item"><span>Living window 1</span><span class="door-status status-closed">Closed</span></div>
+          <div class="door-item"><span>Living window 2</span><span class="door-status status-alert">Alert</span></div>
+          <div class="door-item"><span>Bedroom window</span><span class="door-status status-closed">Closed</span></div>
+          <div class="door-item"><span>Kitchen window</span><span class="door-status status-closed">Closed</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Motion detection log</div><span class="chip chip-live">● Live</span></div>
+        <div class="motion-list">
+          <div class="motion-item"><span class="motion-time">14:35</span><div><div class="motion-desc">Living room — high motion</div><div style="font-size:10px;color:var(--color-text-secondary)">Cam 1 · Confidence 97%</div></div></div>
+          <div class="motion-item"><span class="motion-time">14:22</span><div><div class="motion-desc">Kitchen — motion detected</div><div style="font-size:10px;color:var(--color-text-secondary)">Cam 3 · Confidence 88%</div></div></div>
+          <div class="motion-item"><span class="motion-time">13:58</span><div><div class="motion-desc">Front entrance — person</div><div style="font-size:10px;color:var(--color-text-secondary)">Cam 2 · Confidence 94%</div></div></div>
+          <div class="motion-item"><span class="motion-time">13:41</span><div><div class="motion-desc">Garage — vehicle detected</div><div style="font-size:10px;color:var(--color-text-secondary)">Cam 5 · Confidence 91%</div></div></div>
+          <div class="motion-item"><span class="motion-time">13:15</span><div><div class="motion-desc">Backyard — animal detected</div><div style="font-size:10px;color:var(--color-text-secondary)">Cam 4 · Confidence 79%</div></div></div>
+          <div class="motion-item"><span class="motion-time">12:50</span><div><div class="motion-desc">Bedroom — motion clear</div><div style="font-size:10px;color:var(--color-text-secondary)">Cam 6 · Confidence 85%</div></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Emergency alerts</div></div>
+        <div class="alert-list">
+          <div class="alert-item alert-ok" style="font-size:12px"><span>✔</span><div><div style="font-weight:500;color:#3B6D11">Fire alarm — All clear</div><div style="font-size:10px;color:#639922">Tested 08:00 · OK</div></div></div>
+          <div class="alert-item alert-ok" style="font-size:12px"><span>✔</span><div><div style="font-weight:500;color:#3B6D11">CO detector — Normal</div><div style="font-size:10px;color:#639922">Level: 0 ppm · Safe</div></div></div>
+          <div class="alert-item alert-warn" style="font-size:12px"><span>⚠</span><div><div style="font-weight:500;color:#854F0B">Window sensor — Open</div><div style="font-size:10px;color:#BA7517">Living room W2 · 14:10</div></div></div>
+          <div class="alert-item alert-warn" style="font-size:12px"><span>⚠</span><div><div style="font-weight:500;color:#854F0B">Garage door — Ajar</div><div style="font-size:10px;color:#BA7517">Auto-close in 10 min</div></div></div>
+          <div class="alert-item alert-danger" style="font-size:12px"><span>✖</span><div><div style="font-weight:500;color:#A32D2D">Gas sensor — Elevated</div><div style="font-size:10px;color:#E24B4A">Kitchen · 2.3 ppm · 13:52</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Predictive Analytics -->
+    <div class="pred-row">
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Future energy consumption forecast</div><div class="card-sub">Next 7 days — ML prediction</div></div>
+          <span class="chip chip-info">AI model</span>
+        </div>
+        <div class="chart-wrap" style="height:160px"><canvas id="forecastChart" role="img" aria-label="Combined bar and line chart forecasting energy consumption for the next 7 days with confidence intervals.">Forecast: 52-67 kWh/day for next week.</canvas></div>
+        <div style="display:flex;gap:16px;margin-top:10px">
+          <div style="flex:1;background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:8px 12px;text-align:center">
+            <div style="font-size:10px;color:var(--color-text-secondary)">Avg forecast</div>
+            <div style="font-size:16px;font-weight:500;color:var(--color-text-primary)">58.4 kWh</div>
+            <div style="font-size:10px;color:#3B6D11">▼ 4.2% vs current</div>
+          </div>
+          <div style="flex:1;background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:8px 12px;text-align:center">
+            <div style="font-size:10px;color:var(--color-text-secondary)">Peak day</div>
+            <div style="font-size:16px;font-weight:500;color:var(--color-text-primary)">Sat May 3</div>
+            <div style="font-size:10px;color:#854F0B">67.1 kWh est.</div>
+          </div>
+          <div style="flex:1;background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:8px 12px;text-align:center">
+            <div style="font-size:10px;color:var(--color-text-secondary)">Model accuracy</div>
+            <div style="font-size:16px;font-weight:500;color:var(--color-text-primary)">94.7%</div>
+            <div style="font-size:10px;color:#3B6D11">RMSE 2.1 kWh</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Device maintenance prediction</div><div class="card-sub">Health score & next service</div></div>
+          <span class="chip chip-warn">2 due soon</span>
+        </div>
+        <div class="maint-list">
+          <div class="maint-item">
+            <div><div class="maint-name">HVAC Unit</div><div class="maint-due">Filter due in 8 days</div></div>
+            <div style="text-align:right"><div style="font-size:11px;font-weight:500;color:#854F0B">62%</div><div style="width:64px;height:5px;background:var(--color-border-tertiary);border-radius:3px;margin-top:3px"><div style="width:62%;height:100%;background:#EF9F27;border-radius:3px"></div></div></div>
+          </div>
+          <div class="maint-item">
+            <div><div class="maint-name">Washing Machine</div><div class="maint-due">Service due in 14 days</div></div>
+            <div style="text-align:right"><div style="font-size:11px;font-weight:500;color:#854F0B">71%</div><div style="width:64px;height:5px;background:var(--color-border-tertiary);border-radius:3px;margin-top:3px"><div style="width:71%;height:100%;background:#EF9F27;border-radius:3px"></div></div></div>
+          </div>
+          <div class="maint-item">
+            <div><div class="maint-name">Smart Refrigerator</div><div class="maint-due">Coil clean in 32 days</div></div>
+            <div style="text-align:right"><div style="font-size:11px;font-weight:500;color:#185FA5">88%</div><div style="width:64px;height:5px;background:var(--color-border-tertiary);border-radius:3px;margin-top:3px"><div style="width:88%;height:100%;background:#185FA5;border-radius:3px"></div></div></div>
+          </div>
+          <div class="maint-item">
+            <div><div class="maint-name">Smoke Detector</div><div class="maint-due">Battery in 45 days</div></div>
+            <div style="text-align:right"><div style="font-size:11px;font-weight:500;color:#3B6D11">91%</div><div style="width:64px;height:5px;background:var(--color-border-tertiary);border-radius:3px;margin-top:3px"><div style="width:91%;height:100%;background:#1D9E75;border-radius:3px"></div></div></div>
+          </div>
+          <div class="maint-item">
+            <div><div class="maint-name">Water Heater</div><div class="maint-due">Anode rod in 60 days</div></div>
+            <div style="text-align:right"><div style="font-size:11px;font-weight:500;color:#3B6D11">95%</div><div style="width:64px;height:5px;background:var(--color-border-tertiary);border-radius:3px;margin-top:3px"><div style="width:95%;height:100%;background:#1D9E75;border-radius:3px"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const hrs = ['00','02','04','06','08','10','12','14','16','18','20','22'];
+const energyData = [1.2,0.9,0.8,1.1,2.8,3.4,3.1,2.9,3.2,4.1,3.8,2.2];
+
+new Chart(document.getElementById('lineChart'),{
+  type:'line',
+  data:{labels:hrs,datasets:[{label:'kWh',data:energyData,borderColor:'#185FA5',backgroundColor:'rgba(24,95,165,0.08)',borderWidth:2,pointRadius:3,pointBackgroundColor:'#185FA5',fill:true,tension:0.4}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{font:{size:10}}},y:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{font:{size:10},callback:v=>v+'kWh'}}}}
+});
+
+new Chart(document.getElementById('pieChart'),{
+  type:'doughnut',
+  data:{labels:['HVAC','Lighting','Appliances','Security','Other'],datasets:[{data:[32,24,21,14,9],backgroundColor:['#185FA5','#1D9E75','#EF9F27','#D85A30','#888780'],borderWidth:2,borderColor:'#fff'}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},cutout:'62%'}
+});
+
+new Chart(document.getElementById('barChart'),{
+  type:'bar',
+  data:{labels:['Living Rm','Bedroom','Kitchen','Bathroom','Garage','Office'],datasets:[{label:'kWh',data:[72,45,68,18,38,29],backgroundColor:['#185FA5','#378ADD','#85B7EB','#B5D4F4','#1D9E75','#5DCAA5'],borderRadius:4}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{font:{size:10}}}}}
+});
+
+new Chart(document.getElementById('scatterChart'),{
+  type:'scatter',
+  data:{datasets:[
+    {label:'Living Rm',data:[{x:24,y:58},{x:26,y:55},{x:28,y:52},{x:23,y:61},{x:25,y:57}],backgroundColor:'#185FA5',pointRadius:5},
+    {label:'Kitchen',data:[{x:27,y:48},{x:29,y:45},{x:30,y:42},{x:28,y:50},{x:26,y:52}],backgroundColor:'#EF9F27',pointRadius:5},
+    {label:'Bedroom',data:[{x:21,y:62},{x:22,y:65},{x:20,y:68},{x:23,y:60},{x:21,y:70}],backgroundColor:'#1D9E75',pointRadius:5},
+    {label:'Garage',data:[{x:31,y:35},{x:33,y:32},{x:32,y:38},{x:34,y:30}],backgroundColor:'#D85A30',pointRadius:5}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{
+    x:{title:{display:true,text:'Temp (°C)',font:{size:10}},min:18,max:36,ticks:{font:{size:10}}},
+    y:{title:{display:true,text:'Humidity (%)',font:{size:10}},min:25,max:80,ticks:{font:{size:10}}}
+  }}
+});
+
+const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const slots=['Morn','Day','Eve','Night'];
+const occData=[
+  [55,30,80,20],[40,20,75,15],[45,25,70,10],[35,20,65,15],[50,30,90,25],[70,60,95,40],[65,55,88,35]
+];
+const colors=['#E6F1FB','#B5D4F4','#378ADD','#185FA5','#0C447C'];
+function heatColor(v){if(v<20)return colors[0];if(v<40)return colors[1];if(v<60)return colors[2];if(v<80)return colors[3];return colors[4];}
+const hm=document.getElementById('heatmap');
+const slotRow=document.createElement('div');
+slotRow.style.cssText='display:grid;grid-template-columns:40px repeat(7,1fr);gap:3px;margin-bottom:4px';
+slotRow.innerHTML='<div></div>'+days.map(d=>'<div class="heat-label">'+d+'</div>').join('');
+hm.appendChild(slotRow);
+slots.forEach((s,si)=>{
+  const row=document.createElement('div');
+  row.style.cssText='display:grid;grid-template-columns:40px repeat(7,1fr);gap:3px;margin-bottom:3px';
+  let html='<div style="font-size:10px;color:var(--color-text-secondary);display:flex;align-items:center">'+s+'</div>';
+  days.forEach((_,di)=>{
+    const v=occData[di][si];
+    html+='<div class="heat-cell" style="background:'+heatColor(v)+';color:'+(v>60?'#fff':'#185FA5')+'">'+v+'%</div>';
+  });
+  row.innerHTML=html;
+  hm.appendChild(row);
+});
+
+const smokeDays=Array.from({length:29},(_,i)=>'Apr '+(i+1));
+const smokeVals=[0,0,1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,3,1,0,0,0,1,0,0,0];
+new Chart(document.getElementById('smokeChart'),{
+  type:'line',
+  data:{labels:smokeDays,datasets:[
+    {label:'Smoke alerts',data:smokeVals,borderColor:'#D85A30',backgroundColor:'rgba(216,90,48,0.1)',fill:true,borderWidth:2,pointRadius:2,tension:0.2},
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:9},maxTicksLimit:10},grid:{display:false}},y:{min:0,max:5,ticks:{font:{size:10},stepSize:1},grid:{color:'rgba(0,0,0,0.05)'}}}}
+});
+
+const fdays=['Wed Apr 30','Thu May 1','Fri May 2','Sat May 3','Sun May 4','Mon May 5','Tue May 6'];
+new Chart(document.getElementById('forecastChart'),{
+  type:'bar',
+  data:{labels:fdays,datasets:[
+    {type:'bar',label:'Forecast kWh',data:[54,57,60,67,63,55,52],backgroundColor:'rgba(24,95,165,0.18)',borderColor:'#185FA5',borderWidth:1,borderRadius:4},
+    {type:'line',label:'Trend',data:[54,57,60,67,63,55,52],borderColor:'#1D9E75',borderWidth:2,pointRadius:4,pointBackgroundColor:'#1D9E75',tension:0.4,fill:false}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:9}},grid:{display:false}},y:{ticks:{font:{size:10},callback:v=>v+'kWh'},grid:{color:'rgba(0,0,0,0.05)'}}}}
+});
+</script>
